@@ -9,8 +9,8 @@ impl Plugin for PhysicsPlugin {
       .add_plugins(RapierPhysicsPlugin::<NoUserData>::default())
       .add_plugins(RapierDebugRenderPlugin::default())
      
-      .add_systems(Startup, setup_physics)
-      .add_systems(Update, print_ball_altitude);
+      .add_systems(Startup, setup_physics);
+     // .add_systems(Update, print_ball_altitude);
    
   }
 }

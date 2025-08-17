@@ -32,11 +32,11 @@ use bevy::{
     },
 };
 use bevy_rapier3d::rapier::prelude::DebugRenderObject::RigidBody;
-use bevy_test1::camera::{camera_movement_free, camera_movement_orbital, toggle_control_state, CameraState};
+use bevy_test1::camera::{camera_movement_free, camera_movement_orbital, modify_camera_startup, toggle_control_state, CameraState};
 use bevy_test1::controls::{keyboard_input_system, mouse_input_system, Controls};
 use bevy_test1::easing_functions::ease_in_out_elastic;
 use bevy_test1::physics;
-use bevy_test1::transform_addon::update_positions;
+use bevy_test1::transform_addon::{update_positions, update_rotations, RotationalVelocity};
 
 fn main() {
     App::new()
@@ -57,6 +57,7 @@ fn main() {
                 keyboard_input_system,
                 mouse_input_system,
                 rotate,
+                update_rotations,
                 camera_movement_free.run_if(in_state(CameraState::Free)),
                 (character_movement, camera_movement_orbital)
                     .run_if(in_state(CameraState::Orbital)),
@@ -65,6 +66,7 @@ fn main() {
                 toggle_wireframe,
             ),
         )
+      .add_systems(Startup,modify_camera_startup)
         .run();
 }
 
@@ -81,17 +83,20 @@ const SHAPES_X_EXTENT: f32 = 14.0;
 const EXTRUSION_X_EXTENT: f32 = 16.0;
 const Z_EXTENT: f32 = 5.0;
 
+
+
 fn setup(
     mut commands: Commands,
     mut meshes: ResMut<Assets<Mesh>>,
     mut images: ResMut<Assets<Image>>,
     mut materials: ResMut<Assets<StandardMaterial>>,
 ) {
+
     let debug_material = materials.add(StandardMaterial {
         base_color_texture: Some(images.add(uv_debug_texture())),
         ..default()
     });
-
+    let n = commands.spawn(RotationalVelocity::new(0.1,01.0,10.0));
     let shapes = [
         meshes.add(Cuboid::default()),
         meshes.add(Tetrahedron::default()),

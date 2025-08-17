@@ -1,8 +1,11 @@
 use std::f32::consts::PI;
+use bevy::asset::AssetContainer;
 use bevy::prelude::*;
 use crate::character::Character;
 use crate::controls::Controls;
+use crate::transform_addon::RotationalVelocity;
 
+const SPEED_MULTIPLIER: f32 = 0.1;
 #[derive(States, Debug, Default, Clone, Eq, PartialEq, Hash)]
 pub enum CameraState {
   #[default]
@@ -10,7 +13,14 @@ pub enum CameraState {
   Orbital,
 }
 
-
+pub fn modify_camera_startup(mut commands: Commands, query: Query<Entity,With<Camera3d>>) {
+    println!("modify camera startup");
+    for entity in query.iter() {
+      println!("entity");
+      dbg!(entity);
+     commands.entity(entity).insert(RotationalVelocity::new(1.0, 0.1, 0.1));
+    }
+}
 
 pub fn toggle_control_state(controls: Res<Controls>, mut next_state: ResMut<NextState<CameraState>>) {
   if controls.keyboard_digits[1] {
@@ -73,16 +83,19 @@ pub fn camera_movement_orbital(
     }
   }
 }
+
+
 pub fn camera_movement_free(
   time: Res<Time>,
-  mut query: Query<&mut Transform, With<Camera>>,
+  mut query: Query<(&mut Transform, &mut RotationalVelocity), With<Camera>>,
   controls: Res<Controls>,
 ) {
-  for mut transform in query.iter_mut() {
+  for  (mut transform,mut rotation_velocity) in query.iter_mut() {
     let quat = transform.rotation.clone();
-    transform.rotation = Quat::from_rotation_y(-controls.mouse_delta.x * time.delta_secs())
-      * quat
-      * Quat::from_rotation_x(-controls.mouse_delta.y * time.delta_secs());
+  //  transform.rotation = Quat::from_rotation_y(-controls.mouse_delta.x * time.delta_secs())
+  //    * quat
+  //    * Quat::from_rotation_x(-controls.mouse_delta.y * time.delta_secs());
+    rotation_velocity.increase_velocity(controls.mouse_delta);
     let rotation = transform.rotation.clone();
     if controls.up {
       transform.translation += rotation * Vec3::Y * 0.1;
